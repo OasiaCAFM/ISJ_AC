@@ -1,123 +1,39 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <title>Cloudflare 接続テスト</title>
-  <style>
-    :root { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #172033; background: #f4f6fa; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; padding: 48px 20px; }
-    main { width: min(760px, 100%); margin: 0 auto; }
-    header { margin-bottom: 28px; }
-    .eyebrow { color: #64748b; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-    h1 { margin: 8px 0; font-size: clamp(28px, 5vw, 40px); letter-spacing: -.04em; }
-    .lead { color: #64748b; margin: 0; line-height: 1.7; }
-    .status { display: flex; align-items: center; gap: 10px; padding: 16px 18px; border: 1px solid #bbf7d0; border-radius: 14px; background: #f0fdf4; color: #166534; margin: 24px 0; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px #bbf7d0; }
-    .status strong { display: block; }
-    .status small { display: block; margin-top: 2px; color: #3f7b55; }
-    .panel { background: white; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 30px #0f172a0a; }
-    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 20px; border-bottom: 1px solid #e2e8f0; }
-    h2 { font-size: 15px; margin: 0; }
-    button { border: 0; border-radius: 9px; padding: 9px 14px; background: #2563eb; color: white; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
-    button:disabled { opacity: .6; cursor: wait; }
-    dl { margin: 0; padding: 4px 20px 12px; }
-    .item { display: grid; grid-template-columns: minmax(120px,  .8fr) 1.5fr; gap: 16px; padding: 13px 0; border-bottom: 1px solid #f1f5f9; }
-    .item:last-child { border-bottom: 0; }
-    dt { color: #64748b; font-size: 13px; }
-    dd { margin: 0; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
-    .muted { color: #94a3b8; font-weight: 400; }
-    footer { color: #94a3b8; font-size: 12px; line-height: 1.7; margin-top: 18px; }
-    @media (prefers-color-scheme: dark) {
-      :root { color: #e5e7eb; background: #0b1220; }
-      .lead, .eyebrow, dt, footer { color: #94a3b8; }
-      .panel { background: #111c2e; border-color: #263449; }
-      .panel-head, .item { border-color: #263449; }
-      .item:last-child { border-color: transparent; }
-      .status { background: #10251c; border-color: #1d5737; color: #86efac; }
-      .status small { color: #86b99a; }
-      .dot { box-shadow: 0 0 0 4px #1d5737; }
-      .muted { color: #64748b; }
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lambda 接続テスト</title>
 </head>
 <body>
-  <main>
-    <header>
-      <div class="eyebrow">Cloudflare Pages / Connectivity Check</div>
-      <h1>Cloudflare 接続テスト</h1>
-      <p class="lead">このページが表示されていれば、Cloudflare Pagesからの配信は成功しています。</p>
-    </header>
 
-    <section class="status" aria-live="polite">
-      <span class="dot"></span>
-      <div><strong>ページの表示に成功しました</strong><small id="status-detail">Cloudflare Trace情報を取得しています…</small></div>
-    </section>
+<section>
+  <h2>Lambda 接続テスト</h2>
+  <button id="lambda-test">Lambdaを呼び出す</button>
+  <pre id="lambda-result">未実行</pre>
+</section>
 
-    <section class="panel">
-      <div class="panel-head">
-        <h2>接続情報</h2>
-        <button id="refresh" type="button">再取得</button>
-      </div>
-      <dl>
-        <div class="item"><dt>アクセス先</dt><dd id="hostname">—</dd></div>
-        <div class="item"><dt>プロトコル</dt><dd id="protocol">—</dd></div>
-        <div class="item"><dt>ブラウザ時刻</dt><dd id="time">—</dd></div>
-        <div class="item"><dt>Cloudflare 接続拠点</dt><dd id="colo">取得中…</dd></div>
-        <div class="item"><dt>接続元国コード</dt><dd id="loc">取得中…</dd></div>
-        <div class="item"><dt>TLS</dt><dd id="tls">取得中…</dd></div>
-        <div class="item"><dt>HTTP バージョン</dt><dd id="http">取得中…</dd></div>
-        <div class="item"><dt>Cloudflare Ray ID</dt><dd id="ray">—</dd></div>
-      </dl>
-    </section>
-    <footer>
-      <p>※ Cloudflare Trace（/cdn-cgi/trace）から取得できる情報を表示しています。接続拠点（colo）はCloudflareのエッジ拠点コードです。これはCloudFrontのキャッシュ状態を測定する機能ではありません。</p>
-      <p id="updated"></p>
-    </footer>
-  </main>
 <script>
-  const $ = (id) => document.getElementById(id);
-  const fields = ["colo", "loc", "tls", "http"];
-  function set(id, value) { $(id).textContent = value || "取得できませんでした"; }
+const LAMBDA_URL = https://obuq44kjz5quphbnoodukh3axu0rxgjn.lambda-url.ap-southeast-2.on.aws/;
 
-  async function loadTrace() {
-    const button = $("refresh");
-    button.disabled = true;
-    button.textContent = "取得中…";
-    set("hostname", location.host);
-    set("protocol", location.protocol.replace(":", "").toUpperCase());
-    set("time", new Date().toLocaleString("ja-JP"));
-    set("ray", "レスポンスヘッダーからは取得していません");
+document.getElementById("lambda-test").addEventListener("click", async () => {
+  const result = document.getElementById("lambda-result");
+  result.textContent = "通信中...";
 
-    try {
-      const response = await fetch("/cdn-cgi/trace", { cache: "no-store" });
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      const body = await response.text();
-      const data = Object.fromEntries(
-        body.trim().split("\n").map(line => {
-          const index = line.indexOf("=");
-          return index < 0 ? [line, ""] : [line.slice(0, index), line.slice(index + 1)];
-        })
-      );
-      set("colo", data.colo);
-      set("loc", data.loc);
-      set("tls", data.tls);
-      set("http", data.http);
-      $("status-detail").textContent = "Cloudflare Trace情報を取得しました";
-      $("updated").textContent = "最終取得: " + new Date().toLocaleString("ja-JP");
-    } catch (error) {
-      fields.forEach(id => set(id, "取得失敗"));
-      $("status-detail").textContent = "ページ配信は成功しましたが、Trace情報を取得できませんでした";
-      $("updated").textContent = "詳細: " + error.message;
-    } finally {
-      button.disabled = false;
-      button.textContent = "再取得";
-    }
+  try {
+    const response = await fetch(LAMBDA_URL);
+    const data = await response.json();
+
+    result.textContent = JSON.stringify({
+      httpStatus: response.status,
+      response: data
+    }, null, 2);
+  } catch (error) {
+    result.textContent = "通信エラー: " + error.message;
   }
-  $("refresh").addEventListener("click", loadTrace);
-  loadTrace();
+});
 </script>
+
 </body>
 </html>
