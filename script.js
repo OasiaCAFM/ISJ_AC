@@ -306,5 +306,5 @@ async function runProbe(region) {
 // Initial load
 fetchStatus();
 
-// Automatic refresh every 10 seconds
-setInterval(fetchStatus, 10000);
+// Automatic refresh every 60 seconds
+setInterval(fetchStatus, 60000);
