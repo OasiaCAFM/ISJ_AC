@@ -4,36 +4,80 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lambda 接続テスト</title>
+  <title>CDN Cache Observer</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<section>
-  <h2>Lambda 接続テスト</h2>
-  <button id="lambda-test">Lambdaを呼び出す</button>
-  <pre id="lambda-result">未実行</pre>
-</section>
+  <header>
+    <h1>CDN Cache Observer</h1>
+    <div id="connection-status" class="connection-status">
+      Connecting...
+    </div>
+  </header>
 
-<script>
-const LAMBDA_URL = "https://l7qjrqdho6bqtuor5lm2bzghgy0vocaa.lambda-url.eu-central-1.on.aws/ ";
+  <main>
 
-document.getElementById("lambda-test").addEventListener("click", async () => {
-  const result = document.getElementById("lambda-result");
-  result.textContent = "通信中...";
+    <section class="summary">
+      <div class="summary-card">
+        <span class="summary-label">HIT</span>
+        <span id="count-hit" class="summary-value hit">0</span>
+      </div>
 
-  try {
-    const response = await fetch(LAMBDA_URL);
-    const data = await response.json();
+      <div class="summary-card">
+        <span class="summary-label">MISS</span>
+        <span id="count-miss" class="summary-value miss">0</span>
+      </div>
 
-    result.textContent = JSON.stringify({
-      httpStatus: response.status,
-      response: data
-    }, null, 2);
-  } catch (error) {
-    result.textContent = "通信エラー: " + error.message;
-  }
-});
-</script>
+      <div class="summary-card">
+        <span class="summary-label">REFRESH HIT</span>
+        <span id="count-refresh" class="summary-value refresh">0</span>
+      </div>
 
+      <div class="summary-card">
+        <span class="summary-label">ERROR</span>
+        <span id="count-error" class="summary-value error">0</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Observation Points</h2>
+        <span id="last-updated">Last updated: --</span>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Region</th>
+              <th>POP</th>
+              <th>Cache Status</th>
+              <th>HTTP</th>
+              <th>Age</th>
+              <th>Response</th>
+              <th>Observed At</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody id="observation-list">
+            <tr>
+              <td colspan="8" class="loading">
+                Loading...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    CDN Cache Observer
+  </footer>
+
+  <script src="script.js"></script>
 </body>
 </html>
