@@ -2,38 +2,47 @@
 const API_BASE =
   "https://aa4n14mvah.execute-api.ap-northeast-1.amazonaws.com";
 
+
 const REGIONS = [
   {
     id: "ap-northeast-1",
-    name: "Tokyo"
+    name: "Anemone",
+    lambda: "Observe_Anemone"
   },
   {
     id: "us-west-2",
-    name: "Oregon"
+    name: "Nemophila",
+    lambda: "Observe_Nemophila"
   },
   {
     id: "eu-north-1",
-    name: "Stockholm"
+    name: "Sunflower",
+    lambda: "Observe_Sunflower"
   },
   {
     id: "sa-east-1",
-    name: "São Paulo"
+    name: "Heliotrope",
+    lambda: "Observe_Heliotrope"
   },
   {
     id: "us-east-1",
-    name: "N. Virginia"
+    name: "Calla-lily",
+    lambda: "Observe_Calla-lily"
   },
   {
     id: "ap-southeast-2",
-    name: "Sydney"
+    name: "Margaret-Sol",
+    lambda: "Observe_Margaret-Sol"
   },
   {
     id: "eu-west-1",
-    name: "Ireland"
+    name: "Margaret-Luna",
+    lambda: "Observe_Margaret-Luna"
   },
   {
     id: "eu-central-1",
-    name: "Frankfurt"
+    name: "Edelweiss",
+    lambda: "Observe_Edelweiss"
   }
 ];
 
@@ -181,6 +190,7 @@ function createObservationRow(region, item) {
     <tr>
       <td>
         <strong>${region.name}</strong><br>
+        <small>${region.lambda}</small><br>
         <small>${region.id}</small>
       </td>
 
@@ -220,6 +230,7 @@ function createEmptyRow(region) {
     <tr>
       <td>
         <strong>${region.name}</strong><br>
+        <small>${region.lambda}</small><br>
         <small>${region.id}</small>
       </td>
 
