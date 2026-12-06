@@ -2,7 +2,7 @@
 const API_BASE =
   "https://aa4n14mvah.execute-api.ap-northeast-1.amazonaws.com";
 
-
+// AWS Lambda / Region mapping
 const REGIONS = [
   {
     id: "ap-northeast-1",
@@ -46,12 +46,52 @@ const REGIONS = [
   }
 ];
 
+// CloudFront POP city mapping
+const POP_CITIES = {
+  NRT: "東京・成田",
+  HIO: "ポートランド・ヒルズボロ",
+  ARN: "ストックホルム",
+  GRU: "サンパウロ",
+  IAD: "ワシントンD.C.",
+  SYD: "シドニー",
+  BRU: "ブリュッセル",
+  DUB: "ダブリン",
+  FRA: "フランクフルト"
+};
+
 const runningRegions = new Set();
 
 let observations = [];
 
 const listElement =
   document.getElementById("observation-list");
+
+// Escape values before inserting API data into HTML
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+// Convert POP code to readable city name
+function formatPOP(pop) {
+  if (!pop) {
+    return "--";
+  }
+
+  const cityCode = pop.substring(0, 3).toUpperCase();
+  const cityName = POP_CITIES[cityCode];
+
+  if (!cityName) {
+    return `${escapeHTML(pop)}（${escapeHTML(cityCode)}）`;
+  }
+
+  return `${escapeHTML(pop)}（${escapeHTML(cityCode)} / ${escapeHTML(cityName)}）`;
+}
 
 // Fetch status from API
 async function fetchStatus() {
@@ -174,35 +214,35 @@ function createObservationRow(region, item) {
 
   const running = runningRegions.has(region.id);
 
-  const age = item.age !== undefined
-    ? `${item.age}s`
+  const age = item.age !== undefined && item.age !== null
+    ? `${escapeHTML(item.age)}s`
     : "--";
 
   const responseTime = item.responseTimeMs !== undefined
-    ? `${item.responseTimeMs} ms`
+    ? `${escapeHTML(item.responseTimeMs)} ms`
     : "--";
 
   const measuredAt = item.measuredAt
-    ? new Date(item.measuredAt).toLocaleString()
+    ? escapeHTML(new Date(item.measuredAt).toLocaleString())
     : "--";
 
   return `
     <tr>
       <td>
-        <strong>${region.name}</strong><br>
-        <small>${region.lambda}</small><br>
-        <small>${region.id}</small>
+        <strong>${escapeHTML(region.name)}</strong><br>
+        <small>${escapeHTML(region.lambda)}</small><br>
+        <small>${escapeHTML(region.id)}</small>
       </td>
 
-      <td>${item.POP || "--"}</td>
+      <td>${formatPOP(item.POP)}</td>
 
       <td>
         <span class="status ${statusClass}">
-          ${status}
+          ${escapeHTML(status)}
         </span>
       </td>
 
-      <td>${item.statusCode ?? "--"}</td>
+      <td>${escapeHTML(item.statusCode ?? "--")}</td>
 
       <td>${age}</td>
 
@@ -229,9 +269,9 @@ function createEmptyRow(region) {
   return `
     <tr>
       <td>
-        <strong>${region.name}</strong><br>
-        <small>${region.lambda}</small><br>
-        <small>${region.id}</small>
+        <strong>${escapeHTML(region.name)}</strong><br>
+        <small>${escapeHTML(region.lambda)}</small><br>
+        <small>${escapeHTML(region.id)}</small>
       </td>
 
       <td>--</td>
