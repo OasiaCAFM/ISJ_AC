@@ -279,24 +279,11 @@ async function fetchStatus() {
 
 // Render all regions
 function render() {
-  const counts = {
-    HIT: 0,
-    MISS: 0,
-    REFRESH_HIT: 0,
-    ERROR: 0
-  };
-
   const rows = REGIONS.map(region => {
     const latest = getLatestObservation(region.id);
 
     if (!latest) {
       return createEmptyRow(region);
-    }
-
-    const status = latest.cacheStatus || "UNKNOWN";
-
-    if (counts[status] !== undefined) {
-      counts[status]++;
     }
 
     return createObservationRow(region, latest);
@@ -309,18 +296,6 @@ function render() {
     const latest = getLatestObservation(region.id);
     return latest?.cacheStatus === "HIT";
   });
-
-  document.getElementById("count-hit").textContent =
-    counts.HIT;
-
-  document.getElementById("count-miss").textContent =
-    counts.MISS;
-
-  document.getElementById("count-refresh").textContent =
-    counts.REFRESH_HIT;
-
-  document.getElementById("count-error").textContent =
-    counts.ERROR;
 
   // Schedule the next TTL expiration update
   scheduleExpiryRefresh();
