@@ -66,18 +66,17 @@ main {
 
 .all-pop-hit-message {
   margin: 0 0 24px;
-  padding: 16px 20px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 8px;
+  padding: 0;
+  border: 0;
   background: linear-gradient(
-    to bottom,
-    #303137 0%,
-    #252f46 25%,
-    #253f6b 50%,
-    #385b91 75%,
-    #4D72AD 100%
+    to right,
+    rgba(255, 255, 255, 0.55),
+    rgba(183, 208, 255, 0.85)
   );
-  color: #ffffff;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
   font-size: 15px;
   font-weight: bold;
   text-align: left;
