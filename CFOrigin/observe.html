@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="YouTube video collection">
+  <title>ヰ世界情緒は遍在する...</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+      color: #ffffff;
+
+      background: linear-gradient(
+        to bottom,
+        #303137 0%,
+        #252f46 25%,
+        #253f6b 50%,
+        #385b91 75%,
+        #4D72AD 100%
+      );
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 42px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+    }
+
+    .header p {
+      margin-top: 12px;
+      color: #d0d9e9;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+    }
+
+    /* Video list */
+    .video-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Video card */
+    .video-link {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+
+      min-height: 104px;
+      padding: 12px 16px;
+
+      color: #ffffff;
+      text-decoration: none;
+
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+
+      backdrop-filter: blur(8px);
+
+      transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.25s ease;
+    }
+
+    .thumbnail {
+      display: block;
+      width: 128px;
+      aspect-ratio: 16 / 9;
+      flex-shrink: 0;
+      object-fit: cover;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .video-link:hover {
+      background: rgba(255, 255, 255, 0.17);
+      border-color: rgba(255, 255, 255, 0.35);
+      transform: translateY(-3px);
+    }
+
+    /* Play icon */
+    .play-icon {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 50%;
+
+      font-size: 16px;
+      padding-left: 3px;
+    }
+
+    /* Video information */
+    .video-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .video-title {
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    .video-description {
+      margin-top: 6px;
+      color: #d0d9e9;
+      font-size: 12px;
+    }
+
+    /* External link icon */
+    .external-icon {
+      color: #d0d9e9;
+      font-size: 17px;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 42px;
+      text-align: center;
+      color: #d0d9e9;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+    }
+
+    /* Mobile */
+    @media (max-width: 480px) {
+      .header h1 {
+        font-size: 22px;
+      }
+
+      .video-link {
+        gap: 12px;
+        padding: 10px;
+        min-height: 84px;
+      }
+
+      .thumbnail {
+        width: 104px;
+      }
+
+      .video-title {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <header class="header">
+      <h1>ヰ世界情緒</h1>
+      <p> -ISEKAIJOUCHO- </p>
+    </header>
+
+    <section class="video-list">
+
+      <a
+        class="video-link"
+        href="https://youtu.be/V_GZY4QSwVY?si=_zyTSXHe6i9hvD8l"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img
+          class="thumbnail"
+          src="https://i.ytimg.com/vi/V_GZY4QSwVY/hqdefault.jpg"
+          alt="グレイスケイルのサムネイル"
+          loading="lazy"
+          decoding="async"
+        >
+
+        <div class="video-info">
+          <div class="video-title">グレイスケイル</div>
+          <div class="video-description">
+            Watch on YouTube
+          </div>
+        </div>
+
+        <div class="external-icon">↗</div>
+      </a>
+
+      <a
+        class="video-link"
+        href="https://youtube.com/playlist?list=OLAK5uy_nBc-tm3Z4Rsx5Nu7GkHA6k8YvMwBYQu4I&si=lIfJ4l3Oa_JLpITg"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img
+          class="thumbnail"
+          src="https://i.ytimg.com/vi/6917_PcpprE/hqdefault.jpg"
+          alt="ヰ世界情緒 2nd Album「色彩」のサムネイル"
+          loading="lazy"
+          decoding="async"
+        >
+
+        <div class="video-info">
+          <div class="video-title">ヰ世界情緒 2nd Album 「色彩」</div>
+          <div class="video-description">
+            Watch on YouTube
+          </div>
+        </div>
+
+        <div class="external-icon">↗</div>
+      </a>
+      <a
+        class="video-link"
+        href="https://youtube.com/playlist?list=OLAK5uy_n2bfiWUErLEcXx9kCyypij4oaxYYhnM1U&si=sFzmoK5jLvPhF9iQ"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img
+          class="thumbnail"
+          src="https://i.ytimg.com/vi/rzy54OlRTJ0/hqdefault.jpg"
+          alt="ヰ世界情緒 1st Album「創生」のサムネイル"
+          loading="lazy"
+          decoding="async"
+        >
+
+        <div class="video-info">
+          <div class="video-title">ヰ世界情緒 1st Album 「創生」</div>
+          <div class="video-description">
+            Watch on YouTube
+          </div>
+        </div>
+
+        <div class="external-icon">↗</div>
+      </a>
+
+      <a
+        class="video-link"
+        href="https://www.youtube.com/channel/UCah4_WVjmr8XA7i5aigwV-Q"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img
+          class="thumbnail"
+          src="https://i.ytimg.com/vi/lhd67CnArlI/hqdefault.jpg"
+          alt="ヰ世界情緒の公式動画サムネイル"
+          loading="lazy"
+          decoding="async"
+        >
+
+        <div class="video-info">
+          <div class="video-title">ヰ世界情緒 -Isekaijoucho- </div>
+          <div class="video-description">
+            Watch on YouTube
+          </div>
+        </div>
+
+        <div class="external-icon">↗</div>
+      </a>
+
+    </section>
+  </main>
+
+</body>
+</html>

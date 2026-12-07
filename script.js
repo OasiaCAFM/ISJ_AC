@@ -2,6 +2,9 @@
 const API_BASE =
   "https://aa4n14mvah.execute-api.ap-northeast-1.amazonaws.com";
 
+// CloudFront shared cache TTL (seconds)
+const CACHE_TTL_SECONDS = 1800;
+
 // AWS Lambda / Region mapping
 const REGIONS = [
   {
@@ -62,6 +65,7 @@ const POP_CITIES = {
 const runningRegions = new Set();
 
 let observations = [];
+let expiryTimer = null;
 
 const listElement =
   document.getElementById("observation-list");
@@ -91,6 +95,150 @@ function formatPOP(pop) {
   }
 
   return `${escapeHTML(pop)}（${escapeHTML(cityCode)} / ${escapeHTML(cityName)}）`;
+}
+
+// Get the latest observation for a region
+function getLatestObservation(regionId) {
+  const regionItems = observations.filter(
+    item => item.REGION === regionId
+  );
+
+  return regionItems.reduce(
+    (current, item) => {
+      if (!current) return item;
+
+      return new Date(item.measuredAt) >
+        new Date(current.measuredAt)
+        ? item
+        : current;
+    },
+    null
+  );
+}
+
+// Calculate remaining cache TTL
+function getRemainingTTL(item) {
+  if (!item) {
+    return null;
+  }
+
+  const status = item.cacheStatus || "UNKNOWN";
+
+  // TTL calculation applies only to cached responses
+  if (
+    status !== "HIT" &&
+    status !== "REFRESH_HIT"
+  ) {
+    return null;
+  }
+
+  const measuredAt = new Date(item.measuredAt).getTime();
+  const age = Number(item.age);
+
+  // If observation time or Age is unavailable,
+  // cache validity cannot be confirmed
+  if (
+    !Number.isFinite(measuredAt) ||
+    item.age === null ||
+    item.age === undefined ||
+    item.age === "" ||
+    !Number.isFinite(age) ||
+    age < 0
+  ) {
+    return null;
+  }
+
+  const elapsedSeconds =
+    (Date.now() - measuredAt) / 1000;
+
+  const remainingTTL =
+    CACHE_TTL_SECONDS - age - elapsedSeconds;
+
+  return remainingTTL;
+}
+
+// Determine whether Probe button can be enabled
+function canProbe(item) {
+  if (!item) {
+    return true;
+  }
+
+  const status = item.cacheStatus || "UNKNOWN";
+
+  if (
+    status === "HIT" ||
+    status === "REFRESH_HIT"
+  ) {
+    const remainingTTL = getRemainingTTL(item);
+
+    // Unknown TTL is treated as expired
+    return remainingTTL === null || remainingTTL <= 0;
+  }
+
+  return true;
+}
+
+// Schedule a render at the next cache expiration
+function scheduleExpiryRefresh() {
+  if (expiryTimer !== null) {
+    clearTimeout(expiryTimer);
+    expiryTimer = null;
+  }
+
+  const now = Date.now();
+  let nextExpiry = null;
+
+  for (const region of REGIONS) {
+    const item = getLatestObservation(region.id);
+
+    if (!item) continue;
+
+    const status = item.cacheStatus || "UNKNOWN";
+
+    if (
+      status !== "HIT" &&
+      status !== "REFRESH_HIT"
+    ) {
+      continue;
+    }
+
+    const measuredAt = new Date(item.measuredAt).getTime();
+    const age = Number(item.age);
+
+    if (
+      !Number.isFinite(measuredAt) ||
+      item.age === null ||
+      item.age === undefined ||
+      item.age === "" ||
+      !Number.isFinite(age) ||
+      age < 0
+    ) {
+      continue;
+    }
+
+    const expiryTime =
+      measuredAt +
+      (CACHE_TTL_SECONDS - age) * 1000;
+
+    if (
+      expiryTime > now &&
+      (nextExpiry === null || expiryTime < nextExpiry)
+    ) {
+      nextExpiry = expiryTime;
+    }
+  }
+
+  if (nextExpiry !== null) {
+    const delay = Math.max(
+      0,
+      nextExpiry - Date.now() + 100
+    );
+
+    expiryTimer = setTimeout(() => {
+      expiryTimer = null;
+      render();
+    }, delay);
+  }
 }
 
 // Fetch status from API
@@ -145,22 +293,7 @@ function render() {
   };
 
   const rows = REGIONS.map(region => {
-    const regionItems = observations.filter(
-      item => item.REGION === region.id
-    );
-
-    // Show the most recently observed POP for each region
-    const latest = regionItems.reduce(
-      (current, item) => {
-        if (!current) return item;
-
-        return new Date(item.measuredAt) >
-          new Date(current.measuredAt)
-          ? item
-          : current;
-      },
-      null
-    );
+    const latest = getLatestObservation(region.id);
 
     if (!latest) {
       return createEmptyRow(region);
@@ -189,6 +322,9 @@ function render() {
 
   document.getElementById("count-error").textContent =
     counts.ERROR;
+
+  // Schedule the next TTL expiration update
+  scheduleExpiryRefresh();
 }
 
 // Create observation row
@@ -207,11 +343,7 @@ function createObservationRow(region, item) {
     statusClass = "status-error";
   }
 
-  const canProbe =
-    status === "MISS" ||
-    status === "ERROR" ||
-    status === "UNKNOWN";
-
+  const probeEnabled = canProbe(item);
   const running = runningRegions.has(region.id);
 
   const age = item.age !== undefined && item.age !== null
@@ -253,7 +385,7 @@ function createObservationRow(region, item) {
       <td>
         <button
           onclick="runProbe('${region.id}')"
-          ${!canProbe || running ? "disabled" : ""}
+          ${!probeEnabled || running ? "disabled" : ""}
         >
           ${running ? "Running..." : "Probe"}
         </button>
@@ -346,5 +478,5 @@ async function runProbe(region) {
 // Initial load
 fetchStatus();
 
-// Automatic refresh every 60 seconds
+// Automatic status refresh every 60 seconds
 setInterval(fetchStatus, 60000);
