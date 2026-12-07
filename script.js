@@ -364,7 +364,7 @@ function createObservationRow(region, item) {
           onclick="runProbe('${region.id}')"
           ${!probeEnabled || running ? "disabled" : ""}
         >
-          ${running ? "Running..." : "Probe"}
+          ${running ? "観測中..." : "観測"}
         </button>
       </td>
     </tr>
@@ -401,7 +401,7 @@ function createEmptyRow(region) {
           onclick="runProbe('${region.id}')"
           ${running ? "disabled" : ""}
         >
-          ${running ? "Running..." : "Probe"}
+          ${running ? "観測中..." : "観測"}
         </button>
       </td>
     </tr>
