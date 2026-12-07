@@ -10,42 +10,34 @@ const REGIONS = [
   {
     id: "ap-northeast-1",
     name: "Anemone",
-    lambda: "Observe_Anemone"
   },
   {
     id: "us-west-2",
     name: "Nemophila",
-    lambda: "Observe_Nemophila"
   },
   {
     id: "eu-north-1",
     name: "Sunflower",
-    lambda: "Observe_Sunflower"
   },
   {
     id: "sa-east-1",
     name: "Heliotrope",
-    lambda: "Observe_Heliotrope"
   },
   {
     id: "us-east-1",
     name: "Calla-lily",
-    lambda: "Observe_Calla-lily"
   },
   {
     id: "ap-southeast-2",
     name: "Margaret-Sol",
-    lambda: "Observe_Margaret-Sol"
   },
   {
     id: "eu-west-1",
     name: "Margaret-Luna",
-    lambda: "Observe_Margaret-Luna"
   },
   {
     id: "eu-central-1",
     name: "Edelweiss",
-    lambda: "Observe_Edelweiss"
   }
 ];
 
@@ -69,6 +61,8 @@ let expiryTimer = null;
 
 const listElement =
   document.getElementById("observation-list");
+const allPopHitMessage =
+  document.getElementById("all-pop-hit-message");
 
 // Escape values before inserting API data into HTML
 function escapeHTML(value) {
@@ -310,6 +304,11 @@ function render() {
   }).join("");
 
   listElement.innerHTML = rows;
+
+  allPopHitMessage.hidden = !REGIONS.every(region => {
+    const latest = getLatestObservation(region.id);
+    return latest?.cacheStatus === "HIT";
+  });
 
   document.getElementById("count-hit").textContent =
     counts.HIT;

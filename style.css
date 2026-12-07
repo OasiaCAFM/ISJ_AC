@@ -82,6 +82,18 @@ main {
   color: #d63e3e;
 }
 
+.all-pop-hit-message {
+  margin: 0 0 24px;
+  padding: 16px 20px;
+  border: 1px solid #a9dfbf;
+  border-radius: 8px;
+  background: #e6f5ec;
+  color: #16834a;
+  font-size: 15px;
+  font-weight: bold;
+  text-align: center;
+}
+
 .panel {
   background: white;
   border-radius: 8px;
