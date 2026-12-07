@@ -292,10 +292,13 @@ function render() {
 
   listElement.innerHTML = rows;
 
-  allPopHitMessage.hidden = !REGIONS.every(region => {
+  const allProbesHit = REGIONS.every(region => {
     const latest = getLatestObservation(region.id);
     return latest?.cacheStatus === "HIT";
   });
+
+  allPopHitMessage.hidden = !allProbesHit;
+  document.body.classList.toggle("all-probes-hit", allProbesHit);
 
   // Schedule the next TTL expiration update
   scheduleExpiryRefresh();
